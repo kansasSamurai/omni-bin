@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# A quick help menu if no args are passed
+if [ $# -eq 0 ]; then
+    echo "Usage: f [subcommand] [args]"
+    echo "Available: trace, map, lens, batch"
+    exit 1
+fi
+
+SUBCOMMAND=$1
+shift # Remove the first argument so $@ only contains the rest
+
+case "$SUBCOMMAND" in
+    trace)
+        java -jar "$HOME/bin/lib/tracefoundry.jar" "$@"
+        ;;
+    map)
+        java -jar "$HOME/bin/lib/sourcelens.jar" "$@"
+        ;;
+    lens)
+        # Maybe this one needs a specific JVM heap size
+        java -Xmx2g -jar "$HOME/bin/lib/sourcelens.jar" "$@"
+        ;;
+    *)
+        echo "Unknown subcommand: $SUBCOMMAND"
+        exit 1
+        ;;
+esac
