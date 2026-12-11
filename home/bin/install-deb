@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+
+# ===== If installing to actual .local ...
+# mkdir -p ~/.local/bin
+# chmod +x ~/.local/bin/install-deb
+# ===========================
+# One line alternate (run from .deb file's directory):
+# deb="package-name.deb" && printf '%s\t%s\n' "$(date '+%Y-%m-%d %H:%M')" "$deb" >> ~/deb-inventory.log && sudo apt install -y "./$deb" && rm "./$deb"
+# ===========================
+# Verification: Run cat ~/deb-inventory.log after running it once to confirm the timestamp and filename were appended.
+# ===========================
+
+set -euo pipefail
+
+# i.e. install-deb ~/Downloads/example-app_1.2.3_amd64.deb
+if [ "$#" -ne 1 ]; then
+  echo "Usage: install-deb path/to/file.deb" >&2
+  exit 1
+fi
+
+deb_path="$1"
+if [ ! -f "$deb_path" ]; then
+  echo "File not found: $deb_path" >&2
+  exit 1
+fi
+
+deb_name="$(basename "$deb_path")"
+log_file="$HOME/deb-inventory.log"
+
+sudo apt install -y "$deb_path"
+printf '%s\t%s\n' "$(date '+%Y-%m-%d %H:%M')" "$deb_name" >> "$log_file"
+rm -f "$deb_path"
+echo "Installed and logged $deb_name to $log_file"
